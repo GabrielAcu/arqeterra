@@ -76,8 +76,8 @@ export default function RootLayout({
                 <span className="block font-black text-2xl sm:text-3xl tracking-wider uppercase text-blanco group-hover:text-cobre-claro transition-colors">
                   ARQUETERRA
                 </span>
-                <span className="block text-[11px] sm:text-xs font-medium tracking-wide text-arena/90 mt-0.5">
-                  Arqueterra Bienes Raíces
+                <span className="block text-[11px] sm:text-xs font-medium tracking-[0.2em] uppercase text-arena/90 mt-0.5">
+                  Bienes Raíces
                 </span>
               </div>
             </Link>

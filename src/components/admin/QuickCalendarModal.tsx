@@ -2,16 +2,19 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Check, ExternalLink, Share2, X } from 'lucide-react';
+import { Check, Download, ExternalLink, Image as ImageIcon, X } from 'lucide-react';
 import type { Property } from '@/types/property';
 import { api } from '@/lib/api-client';
 import {
-  buildWhatsAppUrl,
   isoDate,
   MONTH_NAMES,
   SEASON_MONTHS,
 } from '@/lib/format';
 import { computeFreeRanges } from '@/components/AvailabilityCalendar';
+import {
+  downloadCalendarImage,
+  shareCalendarImage,
+} from '@/lib/calendar-image';
 
 export default function QuickCalendarModal({
   property,
@@ -28,6 +31,8 @@ export default function QuickCalendarModal({
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>(
     'idle'
   );
+  const [sharingImg, setSharingImg] = useState(false);
+  const [shareNote, setShareNote] = useState('');
 
   const today = useMemo(() => {
     const d = new Date();
@@ -59,21 +64,32 @@ export default function QuickCalendarModal({
     }
   }
 
-  async function shareRanges() {
-    const text =
-      `Disponibilidad de ${property.name} (Arqueterra):\n` +
-      (freeRanges.length
-        ? freeRanges.map((r) => `• ${r}`).join('\n')
-        : 'Sin fechas libres en el período.');
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: property.name, text });
-        return;
-      } catch {
-        // fallback WhatsApp
+  async function handleShareImage() {
+    setSharingImg(true);
+    setShareNote('');
+    try {
+      const result = await shareCalendarImage({ ...property, booked });
+      if (result === 'downloaded') {
+        setShareNote(
+          'Se descargó la imagen del almanaque lista para adjuntar en WhatsApp.'
+        );
       }
+    } catch {
+      alert('No se pudo generar la imagen del almanaque.');
+    } finally {
+      setSharingImg(false);
     }
-    window.open(buildWhatsAppUrl(whatsapp, text), '_blank');
+  }
+
+  async function handleDownloadImage() {
+    setSharingImg(true);
+    try {
+      await downloadCalendarImage({ ...property, booked });
+    } catch {
+      alert('No se pudo descargar la imagen del almanaque.');
+    } finally {
+      setSharingImg(false);
+    }
   }
 
   return (
@@ -187,11 +203,23 @@ export default function QuickCalendarModal({
         <div className="flex flex-wrap gap-2 pt-2">
           <button
             type="button"
-            onClick={shareRanges}
-            className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-1.5 bg-cobre hover:bg-cobre-claro text-white font-semibold py-2.5 px-4 rounded-xl text-sm cursor-pointer"
+            disabled={sharingImg}
+            onClick={handleShareImage}
+            className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-1.5 bg-cobre hover:bg-cobre-claro text-white font-semibold py-2.5 px-4 rounded-xl text-sm cursor-pointer disabled:opacity-50"
           >
-            <Share2 className="w-4 h-4" />
-            Compartir fechas libres
+            <ImageIcon className="w-4 h-4" />
+            {sharingImg
+              ? 'Generando imagen...'
+              : 'Enviar almanaque (imagen)'}
+          </button>
+          <button
+            type="button"
+            disabled={sharingImg}
+            onClick={handleDownloadImage}
+            className="inline-flex items-center justify-center gap-1.5 border border-cobre text-cobre font-semibold py-2.5 px-3.5 rounded-xl text-sm cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            Descargar PNG
           </button>
           <Link
             href={`/propiedades/${property.slug}#almanaque`}
@@ -201,6 +229,9 @@ export default function QuickCalendarModal({
             Ver como cliente
           </Link>
         </div>
+        {shareNote && (
+          <p className="text-xs font-semibold text-verde">{shareNote}</p>
+        )}
       </div>
     </div>
   );

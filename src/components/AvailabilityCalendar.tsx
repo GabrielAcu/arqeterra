@@ -12,6 +12,7 @@ import {
   nightsBetween,
   SEASON_MONTHS,
 } from '@/lib/format';
+import { shareCalendarImage } from '@/lib/calendar-image';
 
 export function computeFreeRanges(booked: string[], todayIso: string): string[] {
   const bookedSet = new Set(booked);
@@ -98,21 +99,16 @@ export default function AvailabilityCalendar({
   }
 
   async function shareAvailability() {
-    const text =
-      `Disponibilidad de ${property.name} (Arqueterra):\n` +
-      (freeRanges.length
-        ? freeRanges.map((r) => `• ${r}`).join('\n')
-        : 'Sin fechas libres en el período.');
-
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: property.name, text });
-        return;
-      } catch {
-        // fallback to WhatsApp
-      }
+    try {
+      await shareCalendarImage(property);
+    } catch {
+      const text =
+        `Disponibilidad de ${property.name} (Arqueterra):\n` +
+        (freeRanges.length
+          ? freeRanges.map((r) => `• ${r}`).join('\n')
+          : 'Sin fechas libres en el período.');
+      window.open(buildWhatsAppUrl(whatsapp, text), '_blank');
     }
-    window.open(buildWhatsAppUrl(whatsapp, text), '_blank');
   }
 
   return (

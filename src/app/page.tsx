@@ -26,8 +26,8 @@ export default async function HomePage() {
             <h1 className="text-4xl sm:text-6xl font-black tracking-wider uppercase leading-none text-blanco">
               ARQUETERRA
             </h1>
-            <p className="text-cobre-claro text-base sm:text-xl font-semibold tracking-wide mt-1">
-              Arqueterra Bienes Raíces
+            <p className="text-cobre-claro text-base sm:text-xl font-semibold tracking-[0.22em] uppercase mt-1">
+              Bienes Raíces
             </p>
           </div>
         </div>
