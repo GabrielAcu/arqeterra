@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Calendar, Edit3, ExternalLink, LogOut, Plus, Settings } from 'lucide-react';
+import { Calendar, Edit3, ExternalLink, FileText, LogOut, Plus, Settings } from 'lucide-react';
 import type { Property, SiteSettings } from '@/types/property';
 import { api } from '@/lib/api-client';
 import { formatPropertyPrice, OP_LABELS } from '@/lib/format';
@@ -11,6 +11,7 @@ import PropertyWizard, {
   createEmptyProperty,
 } from '@/components/admin/PropertyWizard';
 import QuickCalendarModal from '@/components/admin/QuickCalendarModal';
+import ReceiptGenerator from '@/components/admin/ReceiptGenerator';
 
 export default function AdminPage() {
   const [logged, setLogged] = useState(false);
@@ -28,6 +29,7 @@ export default function AdminPage() {
   } | null>(null);
 
   const [calendarProp, setCalendarProp] = useState<Property | null>(null);
+  const [receiptProp, setReceiptProp] = useState<Property | null>(null);
 
   const [tab, setTab] = useState<'props' | 'settings'>('props');
   const [savingSettings, setSavingSettings] = useState(false);
@@ -110,6 +112,22 @@ export default function AdminPage() {
           Entrar
         </button>
       </form>
+    );
+  }
+
+  if (receiptProp) {
+    return (
+      <ReceiptGenerator
+        property={receiptProp}
+        whatsapp={settings?.whatsapp || ''}
+        onClose={() => setReceiptProp(null)}
+        onBookedChange={(booked) => {
+          setProperties((prev) =>
+            prev.map((p) => (p.id === receiptProp.id ? { ...p, booked } : p))
+          );
+          setReceiptProp((prev) => (prev ? { ...prev, booked } : null));
+        }}
+      />
     );
   }
 
@@ -253,7 +271,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 sm:flex gap-2">
+                <div className="grid grid-cols-2 sm:flex gap-2">
                   <button
                     type="button"
                     onClick={() =>
@@ -271,6 +289,14 @@ export default function AdminPage() {
                   >
                     <Calendar className="w-3.5 h-3.5" />
                     Almanaque
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReceiptProp(p)}
+                    className="inline-flex items-center justify-center gap-1 bg-cobre/15 text-cobre border border-cobre/40 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    Comprobantes
                   </button>
                   <Link
                     href={`/propiedades/${p.slug}`}
