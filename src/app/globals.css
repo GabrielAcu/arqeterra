@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-verde: #1E4D3F;
+  --color-verde-oscuro: #0B3330;
+  --color-cobre: #B8733A;
+  --color-cobre-claro: #D09A62;
+  --color-arena: #EFE6D6;
+  --color-piedra: #A59C8E;
+  --color-grafito: #2F3336;
+  --color-blanco: #FFFCF6;
+  --color-alerta: #9B3B2E;
+}
+
+body {
+  background-color: var(--color-arena);
+  color: var(--color-grafito);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
