@@ -13,6 +13,25 @@ import {
   SEASON_MONTHS,
 } from '@/lib/format';
 
+export function computeFreeRanges(booked: string[], todayIso: string): string[] {
+  const bookedSet = new Set(booked);
+  const ranges: string[] = [];
+  let s: string | null = null;
+  let prev: string | null = null;
+  for (let k = '2026-12-01'; k <= '2027-03-31'; k = addDays(k, 1)) {
+    const free = k >= todayIso && !bookedSet.has(k);
+    if (free) {
+      if (!s) s = k;
+      prev = k;
+    } else if (s && prev) {
+      ranges.push(`${formatDateAr(s)} al ${formatDateAr(prev)}`);
+      s = null;
+    }
+  }
+  if (s && prev) ranges.push(`${formatDateAr(s)} al ${formatDateAr(prev)}`);
+  return ranges;
+}
+
 export default function AvailabilityCalendar({
   property,
   whatsapp,
@@ -29,6 +48,10 @@ export default function AvailabilityCalendar({
   }, []);
 
   const bookedSet = useMemo(() => new Set(property.booked), [property.booked]);
+  const freeRanges = useMemo(
+    () => computeFreeRanges(property.booked, today),
+    [property.booked, today]
+  );
 
   function hasBlockedBetween(a: string, b: string) {
     for (let k = a; k < b; k = addDays(k, 1)) {
@@ -75,25 +98,10 @@ export default function AvailabilityCalendar({
   }
 
   async function shareAvailability() {
-    const ranges: string[] = [];
-    let s: string | null = null;
-    let prev: string | null = null;
-    for (let k = '2026-12-01'; k <= '2027-03-31'; k = addDays(k, 1)) {
-      const free = k >= today && !bookedSet.has(k);
-      if (free) {
-        if (!s) s = k;
-        prev = k;
-      } else if (s && prev) {
-        ranges.push(`${formatDateAr(s)} al ${formatDateAr(prev)}`);
-        s = null;
-      }
-    }
-    if (s && prev) ranges.push(`${formatDateAr(s)} al ${formatDateAr(prev)}`);
-
     const text =
       `Disponibilidad de ${property.name} (Arqueterra):\n` +
-      (ranges.length
-        ? ranges.map((r) => `• ${r}`).join('\n')
+      (freeRanges.length
+        ? freeRanges.map((r) => `• ${r}`).join('\n')
         : 'Sin fechas libres en el período.');
 
     if (navigator.share) {
@@ -108,16 +116,35 @@ export default function AvailabilityCalendar({
   }
 
   return (
-    <div className="bg-blanco rounded-2xl p-4 sm:p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-verde mb-2">Disponibilidad</h2>
+    <div
+      id="almanaque"
+      className="bg-blanco rounded-2xl p-4 sm:p-5 shadow-sm scroll-mt-24"
+    >
+      <h2 className="text-lg font-bold text-verde mb-2">
+        Almanaque de disponibilidad
+      </h2>
 
-      <div className="flex flex-wrap gap-3 text-xs mb-3">
+      {/* Resumen visual de rangos libres */}
+      {freeRanges.length > 0 && (
+        <div className="bg-[#DCFCE7]/70 border border-[#86EFAC] rounded-xl p-3 mb-3">
+          <p className="text-xs font-bold text-[#166534] mb-1">
+            Fechas libres disponibles:
+          </p>
+          <ul className="text-xs text-[#166534] space-y-0.5">
+            {freeRanges.map((r) => (
+              <li key={r}>• {r}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-3 text-xs mb-3 font-medium">
         <span className="inline-flex items-center gap-1.5">
-          <i className="w-3.5 h-3.5 rounded bg-white border border-piedra/60 inline-block" />
+          <i className="w-3.5 h-3.5 rounded bg-[#DCFCE7] border border-[#86EFAC] inline-block" />
           Disponible
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <i className="w-3.5 h-3.5 rounded bg-[#EBCFC6] inline-block" />
+          <i className="w-3.5 h-3.5 rounded bg-[#FEE2E2] border border-[#FCA5A5] inline-block" />
           Reservado
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -154,18 +181,18 @@ export default function AvailabilityCalendar({
                   const disabled = past || booked;
 
                   let cls =
-                    'aspect-square rounded-lg text-xs font-medium border transition-colors ';
+                    'aspect-square rounded-lg text-xs font-semibold border transition-colors ';
                   if (selected) {
-                    cls += 'bg-cobre text-white border-cobre';
+                    cls += 'bg-cobre text-white border-cobre shadow-sm';
                   } else if (booked) {
                     cls +=
-                      'bg-[#EBCFC6] text-[#7A2E22] line-through border-[#EBCFC6] cursor-not-allowed';
+                      'bg-[#FEE2E2] text-[#991B1B] line-through border-[#FCA5A5] cursor-not-allowed';
                   } else if (past) {
                     cls +=
-                      'bg-white text-grafito/35 border-arena cursor-not-allowed';
+                      'bg-white text-grafito/30 border-arena cursor-not-allowed';
                   } else {
                     cls +=
-                      'bg-white text-grafito border-[#DCD2BF] hover:border-cobre cursor-pointer';
+                      'bg-[#DCFCE7] text-[#166534] border-[#86EFAC] hover:bg-[#BBF7D0] cursor-pointer';
                   }
 
                   return (
@@ -188,7 +215,7 @@ export default function AvailabilityCalendar({
 
       <div className="bg-arena rounded-xl p-3 mt-4 text-sm">
         {!start ? (
-          <p>Tocá el día de llegada y después el día de salida.</p>
+          <p>Tocá el día de llegada y después el día de salida en el almanaque.</p>
         ) : !end ? (
           <p>
             Llegada: <strong>{formatDateAr(start)}</strong>. Ahora tocá el día

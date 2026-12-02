@@ -1,17 +1,32 @@
 export type PropertyCategory =
-  | 'Residencial'
-  | 'Campos y chacras'
-  | 'Industrial'
-  | 'Logística';
+  | 'Urbano / Residencial'
+  | 'Campos y Chacras'
+  | 'Industria y Comercio';
 
 export type PropertySubType =
+  // Urbano / Residencial
   | 'Casa'
   | 'Departamento'
   | 'Casa + Departamentos'
-  | 'Local'
+  | 'PH'
+  | 'Dúplex'
+  | 'Lote urbano'
+  // Campos y Chacras (incluye countries y quintas)
+  | 'Campo de cultivo'
+  | 'Campo de crianza'
+  | 'Campo mixto'
+  | 'Chacra'
+  | 'Quinta'
+  | 'Country / Barrio cerrado'
+  | 'Fracción rural'
+  // Industria y Comercio
+  | 'Nave industrial'
   | 'Galpón'
-  | 'Terreno'
-  | 'Campo / Chacra'
+  | 'Tinglado'
+  | 'Local comercial'
+  | 'Depósito / Logística'
+  | 'Parque industrial'
+  | 'Oficina comercial'
   | 'Otro';
 
 export type OperationType = 'venta' | 'alquiler' | 'ambas';
@@ -113,7 +128,7 @@ export interface Property {
   videos: string[];
   booked: string[]; // YYYY-MM-DD
 
-  // Uso interno (Planilla de Tasación Altaterra — nunca se muestra en público)
+  // Uso interno (Planilla de Tasación — nunca se muestra en público)
   appraisal?: PropertyAppraisal;
 
   createdAt: string;

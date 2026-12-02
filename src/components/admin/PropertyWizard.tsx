@@ -15,6 +15,9 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
+  Video,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import type {
   Currency,
@@ -27,6 +30,12 @@ import type {
 } from '@/types/property';
 import { api } from '@/lib/api-client';
 import { isoDate, MONTH_NAMES, OP_LABELS, SEASON_MONTHS } from '@/lib/format';
+import {
+  DIVISION_LIST,
+  DIVISIONS,
+  normalizeCategory,
+} from '@/lib/divisions';
+import { parseVideoUrl } from '@/components/PropertyVideos';
 
 const STEPS = [
   { id: 0, title: 'Básicos', hint: 'Nombre, tipo y operación', icon: Home },
@@ -36,24 +45,6 @@ const STEPS = [
   { id: 4, title: 'Legal / Tasación', hint: 'Planilla interna', icon: ShieldCheck },
   { id: 5, title: 'Fotos', hint: 'Galería y videos', icon: Camera },
   { id: 6, title: 'Calendario', hint: 'Fechas ocupadas', icon: Calendar },
-];
-
-const CATEGORIES: PropertyCategory[] = [
-  'Residencial',
-  'Campos y chacras',
-  'Industrial',
-  'Logística',
-];
-
-const SUBTYPES: PropertySubType[] = [
-  'Casa',
-  'Departamento',
-  'Casa + Departamentos',
-  'Local',
-  'Galpón',
-  'Terreno',
-  'Campo / Chacra',
-  'Otro',
 ];
 
 const CONDITIONS: GeneralCondition[] = [
@@ -83,7 +74,7 @@ export function createEmptyProperty(): Property {
     id: '',
     slug: '',
     name: '',
-    category: 'Residencial',
+    category: 'Urbano / Residencial',
     subType: 'Casa',
     op: 'venta',
     salePrice: null,
@@ -156,13 +147,29 @@ export default function PropertyWizard({
   onSaved: (p: Property) => void;
   onDeleted?: () => void;
 }) {
-  const [draft, setDraft] = useState<Property>(initial);
+  const [draft, setDraft] = useState<Property>(() => ({
+    ...initial,
+    category: normalizeCategory(initial.category),
+  }));
   const [step, setStep] = useState(initialStep);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [videoProgress, setVideoProgress] = useState<number | null>(null);
   const [photoUrl, setPhotoUrl] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
+  const [zoomIdx, setZoomIdx] = useState<number | null>(null);
   const [error, setError] = useState('');
+
+  const activeDivision = DIVISIONS[normalizeCategory(draft.category)];
+
+  const selectDivision = (cat: PropertyCategory) => {
+    const allowed = DIVISIONS[cat].subtypes;
+    setDraft((prev) => ({
+      ...prev,
+      category: cat,
+      subType: allowed.includes(prev.subType) ? prev.subType : allowed[0],
+    }));
+  };
 
   const update = <K extends keyof Property>(key: K, value: Property[K]) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -217,6 +224,23 @@ export default function PropertyWizard({
       setError(e instanceof Error ? e.message : 'Error al subir foto');
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function handleVideoUpload(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const file = files[0];
+    setVideoProgress(1);
+    setError('');
+    try {
+      const res = await api.uploadVideoDirect(file, (pct) =>
+        setVideoProgress(pct)
+      );
+      setDraft((prev) => ({ ...prev, videos: [...prev.videos, res.url] }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Error al subir el video');
+    } finally {
+      setVideoProgress(null);
     }
   }
 
@@ -330,43 +354,55 @@ export default function PropertyWizard({
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-semibold text-verde mb-1">
-                  Categoría
-                </label>
-                <select
-                  className="w-full rounded-xl border border-piedra/60 p-3 text-base bg-white"
-                  value={draft.category}
-                  onChange={(e) =>
-                    update('category', e.target.value as PropertyCategory)
-                  }
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+            <div>
+              <label className="block text-sm font-semibold text-verde mb-1.5">
+                División (color identificatorio)
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {DIVISION_LIST.map((divId) => {
+                  const theme = DIVISIONS[divId];
+                  const active = normalizeCategory(draft.category) === divId;
+                  return (
+                    <button
+                      key={divId}
+                      type="button"
+                      onClick={() => selectDivision(divId)}
+                      className={`flex items-center gap-2 p-3 rounded-xl border text-left text-xs font-bold cursor-pointer transition-all ${
+                        active ? theme.chipActiveClass : theme.chipInactiveClass
+                      }`}
+                    >
+                      <span
+                        className={`w-3 h-3 rounded-full shrink-0 ${
+                          active ? 'bg-white' : theme.dotClass
+                        }`}
+                      />
+                      <span>{theme.shortLabel}</span>
+                    </button>
+                  );
+                })}
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-verde mb-1">
-                  Tipo de inmueble
-                </label>
-                <select
-                  className="w-full rounded-xl border border-piedra/60 p-3 text-base bg-white"
-                  value={draft.subType}
-                  onChange={(e) =>
-                    update('subType', e.target.value as PropertySubType)
-                  }
-                >
-                  {SUBTYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <p className="text-[11px] text-piedra mt-1">
+                {activeDivision.subtitle}
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-verde mb-1">
+                Tipo de inmueble ({activeDivision.shortLabel})
+              </label>
+              <select
+                className="w-full rounded-xl border border-piedra/60 p-3 text-base bg-white"
+                value={draft.subType}
+                onChange={(e) =>
+                  update('subType', e.target.value as PropertySubType)
+                }
+              >
+                {activeDivision.subtypes.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -758,7 +794,7 @@ export default function PropertyWizard({
         {step === 4 && (
           <>
             <p className="text-xs text-piedra bg-arena rounded-xl p-3">
-              Estos campos corresponden a la <strong>Planilla de Tasación Altaterra</strong>. Los datos del propietario y tasación son <strong>privados</strong> y no se muestran en la web pública.
+              Estos campos corresponden a la <strong>Planilla de Tasación de Arqueterra Bienes Raíces</strong>. Los datos del propietario y tasación son <strong>privados</strong> y no se muestran en la web pública.
             </p>
 
             <div>
@@ -908,14 +944,30 @@ export default function PropertyWizard({
               </button>
             </div>
 
+            {draft.photos.length > 0 && (
+              <p className="text-xs text-piedra">
+                Tocá cualquier foto para <strong>agrandarla</strong> y revisar los detalles antes de borrar o dejarla publicada.
+              </p>
+            )}
+
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
               {draft.photos.map((url, idx) => (
-                <div key={`${url}-${idx}`} className="relative aspect-square">
-                  <img
-                    src={url}
-                    alt={`Foto ${idx + 1}`}
-                    className="w-full h-full object-cover rounded-xl"
-                  />
+                <div key={`${url}-${idx}`} className="relative aspect-square group">
+                  <button
+                    type="button"
+                    onClick={() => setZoomIdx(idx)}
+                    className="w-full h-full block rounded-xl overflow-hidden cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-cobre"
+                    title="Tocá para agrandar la foto"
+                  >
+                    <img
+                      src={url}
+                      alt={`Foto ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute bottom-1 left-1 bg-black/65 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-md inline-flex items-center gap-1">
+                      <ZoomIn className="w-3 h-3" />#{idx + 1}
+                    </span>
+                  </button>
                   <button
                     type="button"
                     onClick={() =>
@@ -924,7 +976,8 @@ export default function PropertyWizard({
                         draft.photos.filter((_, i) => i !== idx)
                       )
                     }
-                    className="absolute top-1 right-1 bg-alerta text-white w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+                    className="absolute top-1 right-1 bg-alerta text-white w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer shadow"
+                    title="Eliminar foto"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -932,14 +985,133 @@ export default function PropertyWizard({
               ))}
             </div>
 
-            <div className="pt-3 border-t border-arena">
-              <label className="block text-sm font-semibold text-verde mb-1">
-                Videos (YouTube o MP4)
+            {/* Lightbox / Vista ampliada para distinguir fotos parecidas */}
+            {zoomIdx !== null && draft.photos[zoomIdx] && (
+              <div
+                className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-between p-4"
+                onClick={() => setZoomIdx(null)}
+              >
+                <div
+                  className="w-full max-w-3xl flex items-center justify-between text-white"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span className="text-sm font-semibold">
+                    Foto {zoomIdx + 1} de {draft.photos.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setZoomIdx(null)}
+                    className="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl text-sm font-semibold cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                    Cerrar
+                  </button>
+                </div>
+
+                <div
+                  className="relative flex-1 w-full max-w-4xl flex items-center justify-center my-3 min-h-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <img
+                    src={draft.photos[zoomIdx]}
+                    alt={`Foto ampliada ${zoomIdx + 1}`}
+                    className="max-h-[72vh] max-w-full object-contain rounded-xl shadow-2xl"
+                  />
+                </div>
+
+                <div
+                  className="w-full max-w-3xl flex flex-wrap items-center justify-between gap-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={zoomIdx === 0}
+                      onClick={() => setZoomIdx((i) => (i !== null && i > 0 ? i - 1 : i))}
+                      className="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 disabled:opacity-35 text-white px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      Anterior
+                    </button>
+                    <button
+                      type="button"
+                      disabled={zoomIdx >= draft.photos.length - 1}
+                      onClick={() =>
+                        setZoomIdx((i) =>
+                          i !== null && i < draft.photos.length - 1 ? i + 1 : i
+                        )
+                      }
+                      className="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 disabled:opacity-35 text-white px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+                    >
+                      Siguiente
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextPhotos = draft.photos.filter((_, i) => i !== zoomIdx);
+                      update('photos', nextPhotos);
+                      if (nextPhotos.length === 0) setZoomIdx(null);
+                      else if (zoomIdx >= nextPhotos.length) setZoomIdx(nextPhotos.length - 1);
+                    }}
+                    className="inline-flex items-center gap-1.5 bg-alerta hover:bg-red-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Eliminar esta foto
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="pt-4 border-t border-arena space-y-3">
+              <div>
+                <h3 className="text-sm font-bold text-verde">
+                  Videos (esquema híbrido liviano)
+                </h3>
+                <p className="text-xs text-piedra">
+                  Subí un video corto directo desde tu celular (Cloudinary) o pegá un link de YouTube / YouTube Shorts (recomendado para SEO y peso 0).
+                </p>
+              </div>
+
+              {/* Opción A: Subida directa desde el celular a Cloudinary */}
+              <label className="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-verde/50 rounded-2xl p-4 bg-arena/35 cursor-pointer text-center">
+                <Video className="w-6 h-6 text-verde" />
+                <span className="font-semibold text-sm text-verde">
+                  {videoProgress !== null
+                    ? `Subiendo video... ${videoProgress}%`
+                    : 'Subir video desde el celular (Cloudinary)'}
+                </span>
+                <span className="text-[11px] text-piedra">
+                  MP4, MOV o WebM — se comprime automático sin cargar el servidor
+                </span>
+                <input
+                  type="file"
+                  accept="video/mp4,video/quicktime,video/webm"
+                  className="hidden"
+                  disabled={videoProgress !== null}
+                  onChange={(e) => {
+                    handleVideoUpload(e.target.files);
+                    e.target.value = '';
+                  }}
+                />
               </label>
+
+              {videoProgress !== null && (
+                <div className="w-full h-2.5 bg-piedra/25 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-verde transition-all duration-200"
+                    style={{ width: `${videoProgress}%` }}
+                  />
+                </div>
+              )}
+
+              {/* Opción B: Pegar link de YouTube / YouTube Shorts */}
               <div className="flex gap-2">
                 <input
                   className="flex-1 rounded-xl border border-piedra/60 p-2.5 text-sm bg-white"
-                  placeholder="https://youtube.com/..."
+                  placeholder="Pegá link de YouTube, Shorts o MP4"
                   value={videoUrl}
                   onChange={(e) => setVideoUrl(e.target.value)}
                 />
@@ -955,26 +1127,43 @@ export default function PropertyWizard({
                   Sumar
                 </button>
               </div>
-              {draft.videos.map((v, idx) => (
-                <div
-                  key={`${v}-${idx}`}
-                  className="flex items-center justify-between bg-arena rounded-xl px-3 py-2 mt-2 text-xs"
-                >
-                  <span className="truncate">{v}</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      update(
-                        'videos',
-                        draft.videos.filter((_, i) => i !== idx)
-                      )
-                    }
-                    className="text-alerta font-bold ml-2 cursor-pointer"
+
+              {draft.videos.map((v, idx) => {
+                const info = parseVideoUrl(v);
+                const badge =
+                  info.kind === 'youtube-short'
+                    ? 'YouTube Short'
+                    : info.kind === 'youtube'
+                      ? 'YouTube'
+                      : info.kind === 'direct'
+                        ? 'Video directo'
+                        : 'Enlace';
+                return (
+                  <div
+                    key={`${v}-${idx}`}
+                    className="flex items-center justify-between gap-2 bg-arena rounded-xl px-3 py-2.5 text-xs"
                   >
-                    Quitar
-                  </button>
-                </div>
-              ))}
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="shrink-0 bg-verde text-blanco font-semibold px-2 py-0.5 rounded-md text-[10px]">
+                        {badge}
+                      </span>
+                      <span className="truncate">{v}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        update(
+                          'videos',
+                          draft.videos.filter((_, i) => i !== idx)
+                        )
+                      }
+                      className="text-alerta font-bold shrink-0 cursor-pointer"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </>
         )}

@@ -8,7 +8,9 @@ import {
   fullAddress,
   OP_LABELS,
 } from '@/lib/format';
+import { getDivisionTheme } from '@/lib/divisions';
 import PropertyGallery from '@/components/PropertyGallery';
+import PropertyVideos from '@/components/PropertyVideos';
 import AvailabilityCalendar from '@/components/AvailabilityCalendar';
 
 export const dynamic = 'force-dynamic';
@@ -49,6 +51,7 @@ export default async function PropertyDetailPage({ params }: Props) {
 
   const addr = fullAddress(p);
   const mapQuery = encodeURIComponent(p.coords || addr);
+  const divisionTheme = getDivisionTheme(p.category);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -141,48 +144,7 @@ export default async function PropertyDetailPage({ params }: Props) {
         {/* Columna izquierda: galería, videos y mapa */}
         <div className="lg:col-span-7 space-y-5 min-w-0">
           <PropertyGallery photos={p.photos} name={p.name} />
-
-          {p.videos.length > 0 && (
-            <div className="bg-blanco rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-              <h2 className="text-lg font-bold text-verde">Videos</h2>
-              {p.videos.map((v, idx) => {
-                const yt = v.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
-                if (yt) {
-                  return (
-                    <iframe
-                      key={`${v}-${idx}`}
-                      className="w-full aspect-video rounded-xl border-0 bg-black"
-                      src={`https://www.youtube.com/embed/${yt[1]}`}
-                      allowFullScreen
-                      title={`Video ${idx + 1} de ${p.name}`}
-                    />
-                  );
-                }
-                if (/\.(mp4|webm|mov)(\?|$)/i.test(v)) {
-                  return (
-                    <video
-                      key={`${v}-${idx}`}
-                      className="w-full aspect-video rounded-xl bg-black"
-                      controls
-                      playsInline
-                      src={v}
-                    />
-                  );
-                }
-                return (
-                  <a
-                    key={`${v}-${idx}`}
-                    href={v}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block text-sm font-semibold text-verde border border-verde rounded-xl px-4 py-2"
-                  >
-                    Ver video
-                  </a>
-                );
-              })}
-            </div>
-          )}
+          <PropertyVideos videos={p.videos} name={p.name} />
 
           <div className="bg-blanco rounded-2xl p-4 sm:p-5 shadow-sm">
             <h2 className="text-lg font-bold text-verde mb-3">Ubicación</h2>
@@ -205,10 +167,13 @@ export default async function PropertyDetailPage({ params }: Props) {
 
         {/* Columna derecha: ficha y disponibilidad */}
         <div className="lg:col-span-5 space-y-5 min-w-0">
-          <div className="bg-blanco rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div className={`bg-blanco rounded-2xl p-4 sm:p-5 shadow-sm ${divisionTheme.borderTopClass}`}>
             <div className="flex flex-wrap gap-1.5 mb-2">
-              <span className="bg-arena text-verde text-xs font-semibold px-2.5 py-1 rounded-md">
-                {p.category}
+              <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${divisionTheme.badgeClass}`}>
+                {divisionTheme.shortLabel}
+              </span>
+              <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${divisionTheme.softBgClass}`}>
+                {p.subType}
               </span>
               <span className="bg-arena text-grafito text-xs font-semibold px-2.5 py-1 rounded-md">
                 {OP_LABELS[p.op]}

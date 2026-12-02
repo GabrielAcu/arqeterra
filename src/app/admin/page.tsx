@@ -6,9 +6,11 @@ import { Calendar, Edit3, ExternalLink, LogOut, Plus, Settings } from 'lucide-re
 import type { Property, SiteSettings } from '@/types/property';
 import { api } from '@/lib/api-client';
 import { formatPropertyPrice, OP_LABELS } from '@/lib/format';
+import { getDivisionTheme } from '@/lib/divisions';
 import PropertyWizard, {
   createEmptyProperty,
 } from '@/components/admin/PropertyWizard';
+import QuickCalendarModal from '@/components/admin/QuickCalendarModal';
 
 export default function AdminPage() {
   const [logged, setLogged] = useState(false);
@@ -24,6 +26,8 @@ export default function AdminPage() {
     isNew: boolean;
     step: number;
   } | null>(null);
+
+  const [calendarProp, setCalendarProp] = useState<Property | null>(null);
 
   const [tab, setTab] = useState<'props' | 'settings'>('props');
   const [savingSettings, setSavingSettings] = useState(false);
@@ -106,6 +110,22 @@ export default function AdminPage() {
           Entrar
         </button>
       </form>
+    );
+  }
+
+  if (calendarProp) {
+    return (
+      <QuickCalendarModal
+        property={calendarProp}
+        whatsapp={settings?.whatsapp || ''}
+        onClose={() => setCalendarProp(null)}
+        onBookedChange={(booked) => {
+          setProperties((prev) =>
+            prev.map((p) => (p.id === calendarProp.id ? { ...p, booked } : p))
+          );
+          setCalendarProp((prev) => (prev ? { ...prev, booked } : null));
+        }}
+      />
     );
   }
 
@@ -195,10 +215,12 @@ export default function AdminPage() {
           <p className="text-piedra text-sm">Cargando propiedades...</p>
         ) : (
           <div className="space-y-3">
-            {properties.map((p) => (
+            {properties.map((p) => {
+              const theme = getDivisionTheme(p.category);
+              return (
               <div
                 key={p.id}
-                className="bg-blanco rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3"
+                className={`bg-blanco rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3 ${theme.borderTopClass}`}
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   <div className="w-20 h-16 rounded-xl bg-piedra overflow-hidden shrink-0">
@@ -211,12 +233,17 @@ export default function AdminPage() {
                     ) : null}
                   </div>
                   <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${theme.badgeClass}`}>
+                        {theme.shortLabel}
+                      </span>
+                      <span className="text-[11px] text-piedra">
+                        {p.subType} · {OP_LABELS[p.op]}
+                      </span>
+                    </div>
                     <h2 className="font-bold text-verde text-sm truncate">
                       {p.name}
                     </h2>
-                    <p className="text-xs text-piedra">
-                      {p.category} · {OP_LABELS[p.op]}
-                    </p>
                     <p className="text-xs font-semibold text-cobre mt-0.5">
                       {formatPropertyPrice(p)}
                     </p>
@@ -239,13 +266,11 @@ export default function AdminPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
-                      setEditing({ prop: p, isNew: false, step: 6 })
-                    }
-                    className="inline-flex items-center justify-center gap-1 bg-arena text-verde text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer"
+                    onClick={() => setCalendarProp(p)}
+                    className="inline-flex items-center justify-center gap-1 bg-[#DCFCE7] text-[#166534] border border-[#86EFAC] text-xs font-bold px-3 py-2 rounded-xl cursor-pointer"
                   >
                     <Calendar className="w-3.5 h-3.5" />
-                    Fechas
+                    Almanaque
                   </button>
                   <Link
                     href={`/propiedades/${p.slug}`}
@@ -256,7 +281,8 @@ export default function AdminPage() {
                   </Link>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )
       ) : (

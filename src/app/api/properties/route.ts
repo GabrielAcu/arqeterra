@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
 
     const created = await createProperty({
       name: String(body.name).trim(),
-      category: body.category || 'Residencial',
+      category: body.category || 'Urbano / Residencial',
       subType: body.subType || 'Casa',
       op: body.op || 'venta',
       salePrice: body.salePrice ?? null,
