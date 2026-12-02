@@ -138,9 +138,51 @@ export default async function PropertyDetailPage({ params }: Props) {
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Columna izquierda: galería y mapa */}
+        {/* Columna izquierda: galería, videos y mapa */}
         <div className="lg:col-span-7 space-y-5 min-w-0">
           <PropertyGallery photos={p.photos} name={p.name} />
+
+          {p.videos.length > 0 && (
+            <div className="bg-blanco rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+              <h2 className="text-lg font-bold text-verde">Videos</h2>
+              {p.videos.map((v, idx) => {
+                const yt = v.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
+                if (yt) {
+                  return (
+                    <iframe
+                      key={`${v}-${idx}`}
+                      className="w-full aspect-video rounded-xl border-0 bg-black"
+                      src={`https://www.youtube.com/embed/${yt[1]}`}
+                      allowFullScreen
+                      title={`Video ${idx + 1} de ${p.name}`}
+                    />
+                  );
+                }
+                if (/\.(mp4|webm|mov)(\?|$)/i.test(v)) {
+                  return (
+                    <video
+                      key={`${v}-${idx}`}
+                      className="w-full aspect-video rounded-xl bg-black"
+                      controls
+                      playsInline
+                      src={v}
+                    />
+                  );
+                }
+                return (
+                  <a
+                    key={`${v}-${idx}`}
+                    href={v}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block text-sm font-semibold text-verde border border-verde rounded-xl px-4 py-2"
+                  >
+                    Ver video
+                  </a>
+                );
+              })}
+            </div>
+          )}
 
           <div className="bg-blanco rounded-2xl p-4 sm:p-5 shadow-sm">
             <h2 className="text-lg font-bold text-verde mb-3">Ubicación</h2>

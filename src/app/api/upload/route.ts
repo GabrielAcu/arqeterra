@@ -21,12 +21,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    // En Vercel el filesystem público es solo lectura; devolvemos data URL hasta conectar Blob/Cloudinary
+    if (process.env.VERCEL) {
+      const dataUrl = `data:${file.type};base64,${buffer.toString('base64')}`;
+      return NextResponse.json({ url: dataUrl }, { status: 201 });
+    }
+
     const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
     const safeName = `prop-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
     await fs.mkdir(uploadsDir, { recursive: true });
-
-    const buffer = Buffer.from(await file.arrayBuffer());
     await fs.writeFile(path.join(uploadsDir, safeName), buffer);
 
     return NextResponse.json({ url: `/uploads/${safeName}` }, { status: 201 });
