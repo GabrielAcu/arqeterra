@@ -1,4 +1,9 @@
 import type { Database } from '@/types/property';
+import { DEMO_PROPERTIES } from './demo-properties';
+
+// Cambiar a false (y borrar src/lib/demo-properties.ts) cuando terminen las pruebas
+// para dejar únicamente las 2 propiedades reales (Calle 34 y Calle 8).
+export const INCLUDE_DEMO_PROPERTIES = true;
 
 function rangeDates(startIso: string, endIso: string): string[] {
   const dates: string[] = [];
@@ -200,5 +205,6 @@ Ideal para inversores o renta temporaria. Consulte su propuesta.`,
       createdAt: NOW,
       updatedAt: NOW,
     },
+    ...(INCLUDE_DEMO_PROPERTIES ? DEMO_PROPERTIES : []),
   ],
 };

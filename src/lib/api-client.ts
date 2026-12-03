@@ -39,6 +39,11 @@ export const api = {
       method: 'DELETE',
     }),
 
+  removeDemoProperties: () =>
+    request<{ ok: boolean; removed: number }>('/api/properties/demo', {
+      method: 'DELETE',
+    }),
+
   toggleBookedDate: (id: string, date: string) =>
     request<{ booked: string[] }>(`/api/properties/${id}/availability`, {
       method: 'PATCH',

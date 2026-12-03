@@ -233,6 +233,36 @@ export default function AdminPage() {
           <p className="text-piedra text-sm">Cargando propiedades...</p>
         ) : (
           <div className="space-y-3">
+            {properties.some((p) => p.id.startsWith('demo-')) && (
+              <div className="bg-cobre/10 border border-cobre/40 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-grafito">
+                  Hay{' '}
+                  <strong>
+                    {properties.filter((p) => p.id.startsWith('demo-')).length}{' '}
+                    propiedades de ejemplo ([DEMO])
+                  </strong>{' '}
+                  cargadas para pruebas.
+                </p>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (
+                      !confirm(
+                        '¿Eliminar todos los ejemplos [DEMO] y dejar solo las propiedades reales?'
+                      )
+                    )
+                      return;
+                    await api.removeDemoProperties();
+                    setProperties((prev) =>
+                      prev.filter((p) => !p.id.startsWith('demo-'))
+                    );
+                  }}
+                  className="bg-alerta text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer"
+                >
+                  Eliminar ejemplos demo
+                </button>
+              </div>
+            )}
             {properties.map((p) => {
               const theme = getDivisionTheme(p.category);
               return (

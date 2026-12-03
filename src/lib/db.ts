@@ -111,6 +111,15 @@ export async function deleteProperty(id: string): Promise<boolean> {
   return true;
 }
 
+export async function removeDemoProperties(): Promise<number> {
+  const db = await getDB();
+  const before = db.properties.length;
+  db.properties = db.properties.filter((p) => !p.id.startsWith('demo-'));
+  const removed = before - db.properties.length;
+  if (removed > 0) await saveDB(db);
+  return removed;
+}
+
 export async function getSettings(): Promise<SiteSettings> {
   const db = await getDB();
   return db.settings;
