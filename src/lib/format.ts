@@ -76,7 +76,10 @@ export function nightsBetween(startIso: string, endIso: string): number {
   return Math.round((b - a) / 86400000);
 }
 
+export const DEFAULT_WHATSAPP = '5491128745163';
+export const DEFAULT_PHONE_DISPLAY = '11 2874-5163';
+
 export function buildWhatsAppUrl(phone: string, text: string): string {
-  const clean = (phone || '').replace(/\D/g, '');
+  const clean = (phone || '').replace(/\D/g, '') || DEFAULT_WHATSAPP;
   return `https://wa.me/${clean}?text=${encodeURIComponent(text)}`;
 }

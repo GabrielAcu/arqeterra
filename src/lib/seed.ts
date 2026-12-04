@@ -47,7 +47,7 @@ const NOW = '2026-12-02T00:00:00.000Z';
 export const SEED_DB: Database = {
   settings: {
     brandName: 'Arqeterra Bienes Raíces',
-    whatsapp: '',
+    whatsapp: '5491128745163',
     email: 'contacto@arqeterra.com.ar',
     pin: '1234',
     cityBase: 'Quilmes & Santa Teresita, Buenos Aires',

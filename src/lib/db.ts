@@ -179,7 +179,10 @@ export async function removeDemoProperties(): Promise<number> {
 
 export async function getSettings(): Promise<SiteSettings> {
   const db = await getDB();
-  return db.settings;
+  return {
+    ...db.settings,
+    whatsapp: db.settings.whatsapp || '5491128745163',
+  };
 }
 
 export async function updateSettings(
