@@ -8,6 +8,7 @@ import './globals.css';
 const montserrat = Montserrat({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
   variable: '--font-montserrat',
   display: 'swap',
 });
@@ -79,8 +80,8 @@ export default function RootLayout({
         />
         <header className="sticky top-0 z-30 bg-[#072621] text-blanco border-b-4 border-[#D9A44E] shadow-md">
           <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <Link href="/" className="flex items-center gap-3 group">
-              <ArqeterraLogo className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 shadow-sm ring-1 ring-[#D9A44E]/40" />
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <ArqeterraLogo className="w-11 h-11 sm:w-12 sm:h-12 shrink-0" />
               <ArqeterraWordmark size="sm" />
             </Link>
 

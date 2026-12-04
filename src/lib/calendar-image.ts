@@ -38,7 +38,7 @@ export async function renderCalendarPng(property: Property): Promise<Blob> {
   if (!ctx) throw new Error('No se pudo inicializar el canvas');
 
   const bookedSet = new Set(property.booked);
-  const logoImg = await loadImage('/assets/logo-propuesta-3.jpg');
+  const logoImg = await loadImage('/icon.svg');
 
   // Fondo arena oficial
   ctx.fillStyle = '#EFE6D6';
