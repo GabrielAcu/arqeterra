@@ -29,13 +29,11 @@ export default async function HomePage() {
             <ArqeterraWordmark size="lg" />
           </div>
 
-          {/* Leyenda en diagonal y en cursiva, directo sobre el fondo verde sin caja */}
+          {/* Leyenda en diagonal y en cursiva, en rosa chicle directo sobre el fondo verde */}
           <div className="flex justify-center lg:justify-end lg:pr-4">
-            <p className="-rotate-3 lg:-rotate-6 font-brand italic font-medium tracking-[0.1em] text-base sm:text-xl leading-snug text-center lg:text-right drop-shadow">
-              <span className="text-[#FFFCF6]/95">Conectamos oportunidades,</span>
-              <span className="block text-[#F2C97D] font-semibold mt-0.5">
-                creamos futuro.
-              </span>
+            <p className="-rotate-3 lg:-rotate-6 font-brand italic font-semibold tracking-[0.08em] text-base sm:text-xl leading-snug text-center lg:text-right text-[#E83E8C] drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+              Conectamos oportunidades,
+              <span className="block mt-0.5">creamos futuro.</span>
             </p>
           </div>
         </div>
