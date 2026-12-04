@@ -18,7 +18,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://arqeterra.com.ar';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   icons: {
-    icon: '/icon.svg',
+    icon: '/assets/logo-arqeterra.png',
   },
   title: {
     default:
