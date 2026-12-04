@@ -1,8 +1,8 @@
 {
-  "name": "arqueterra-web",
+  "name": "arqeterra-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Arqueterra Bienes Raíces — Plataforma inmobiliaria SEO-first con panel autogestionable mobile-first",
+  "description": "Arqeterra Bienes Raíces — Plataforma inmobiliaria SEO-first con panel autogestionable mobile-first",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

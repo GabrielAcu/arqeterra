@@ -91,7 +91,7 @@ export default function AvailabilityCalendar({
       : null;
 
   function consultWhatsApp() {
-    let text = `Hola! Quiero consultar por ${property.name} (Arqueterra).`;
+    let text = `Hola! Quiero consultar por ${property.name} (Arqeterra).`;
     if (start && end) {
       text += ` Llegada ${formatDateAr(start)} y salida ${formatDateAr(end)} (${nights} noches).`;
     }
@@ -103,7 +103,7 @@ export default function AvailabilityCalendar({
       await shareCalendarImage(property);
     } catch {
       const text =
-        `Disponibilidad de ${property.name} (Arqueterra):\n` +
+        `Disponibilidad de ${property.name} (Arqeterra):\n` +
         (freeRanges.length
           ? freeRanges.map((r) => `• ${r}`).join('\n')
           : 'Sin fechas libres en el período.');

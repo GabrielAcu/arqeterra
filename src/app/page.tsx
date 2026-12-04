@@ -1,7 +1,8 @@
 import { getPublishedProperties, getSettings } from '@/lib/db';
 import { buildWhatsAppUrl } from '@/lib/format';
 import { DIVISION_LIST, DIVISIONS } from '@/lib/divisions';
-import ArqueterraLogo from '@/components/ArqueterraLogo';
+import ArqeterraLogo from '@/components/ArqeterraLogo';
+import ArqeterraWordmark from '@/components/ArqeterraWordmark';
 import PropertyCatalog from '@/components/PropertyCatalog';
 
 export const dynamic = 'force-dynamic';
@@ -14,28 +15,32 @@ export default async function HomePage() {
 
   const waHref = buildWhatsAppUrl(
     settings.whatsapp,
-    'Hola, quiero consultar por una propiedad de Arqueterra Bienes Raíces.'
+    'Hola, quiero consultar por una propiedad de Arqeterra Bienes Raíces.'
   );
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-gradient-to-br from-verde-oscuro via-verde to-grafito text-blanco p-6 sm:p-10 border-b-4 border-cobre shadow-md">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-5">
-          <ArqueterraLogo className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 shadow-lg" />
-          <div>
-            <h1 className="text-4xl sm:text-6xl font-black tracking-wider uppercase leading-none text-blanco">
-              ARQUETERRA
-            </h1>
-            <p className="text-cobre-claro text-base sm:text-xl font-semibold tracking-[0.22em] uppercase mt-1">
-              Bienes Raíces
-            </p>
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#061F1B] via-[#0B3330] to-[#1E2528] text-blanco p-6 sm:p-10 border-b-4 border-[#D9A44E] shadow-md">
+        {/* Cabecera de marca + Leyenda en diagonal del otro lado con color en contraste */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-7">
+          <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 text-center sm:text-left">
+            <ArqeterraLogo className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 shadow-xl ring-2 ring-[#D9A44E]/60" />
+            <h1 className="sr-only">ARQETERRA Bienes Raíces</h1>
+            <ArqeterraWordmark size="lg" />
+          </div>
+
+          {/* Leyenda en diagonal del otro lado con color contrastante */}
+          <div className="flex justify-center lg:justify-end">
+            <div className="-rotate-3 lg:-rotate-6 bg-gradient-to-r from-[#EFE6D6] to-[#F8F1E4] text-[#072621] border-l-4 border-[#D9A44E] rounded-xl px-5 py-3 shadow-lg max-w-xs sm:max-w-sm">
+              <p className="font-brand font-bold uppercase tracking-[0.14em] text-xs sm:text-sm leading-snug text-center lg:text-right">
+                Conectamos oportunidades,
+                <span className="block text-[#B8733A] mt-0.5">
+                  creamos futuro.
+                </span>
+              </p>
+            </div>
           </div>
         </div>
-
-        <p className="text-arena/90 max-w-2xl text-sm sm:text-base mb-5">
-          Desarrollamos el futuro, potenciamos valor. Encontrá tu propiedad por
-          división a simple vista:
-        </p>
 
         {/* Referencia visual rápida de los 3 colores de división */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6">

@@ -5,7 +5,7 @@ import type { Database, Property, SiteSettings } from '@/types/property';
 import { SEED_DB } from './seed';
 
 const DB_PATH = process.env.VERCEL
-  ? path.join(os.tmpdir(), 'arqueterra-db.json')
+  ? path.join(os.tmpdir(), 'arqeterra-db.json')
   : path.join(process.cwd(), 'data', 'db.json');
 
 async function ensureDbFile(): Promise<void> {

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-brand: var(--font-montserrat), "Montserrat", Inter, system-ui, sans-serif;
   --color-verde: #1E4D3F;
   --color-verde-oscuro: #0B3330;
   --color-cobre: #B8733A;

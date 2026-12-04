@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     };
     const resourceType = body.resourceType === 'image' ? 'image' : 'video';
     const folder =
-      resourceType === 'video' ? 'arqueterra/videos' : 'arqueterra/photos';
+      resourceType === 'video' ? 'arqeterra/videos' : 'arqeterra/photos';
     const timestamp = Math.floor(Date.now() / 1000);
 
     // Firma SHA-1 oficial de Cloudinary (parámetros ordenados alfabéticamente)

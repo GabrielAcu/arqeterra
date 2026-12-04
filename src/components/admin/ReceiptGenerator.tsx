@@ -150,7 +150,7 @@ export default function ReceiptGenerator({
             `*Saldo pendiente:* ${formatMoney(balanceAmount, currency)}`,
             `---`,
             `${organizerName} · ${organizerRole}`,
-            `Arqueterra Bienes Raíces`,
+            `Arqeterra Bienes Raíces`,
           ]
         : [
             `*${title}* — ${locality} · Provincia de ${province}`,
@@ -172,7 +172,7 @@ export default function ReceiptGenerator({
             `*TOTAL:* ${formatMoney(totalAmount, currency)}`,
             `---`,
             `${organizerName} · ${organizerRole}`,
-            `Arqueterra Bienes Raíces`,
+            `Arqeterra Bienes Raíces`,
           ];
 
     const text = lines.join('\n');

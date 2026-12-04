@@ -1,9 +1,9 @@
-# Arqueterra · by Altaterra Bienes Raíces
+# Arqeterra · by Altaterra Bienes Raíces
 
 Plataforma inmobiliaria profesional **SEO-first** y **100% autogestionable desde el celular**, desarrollada con **Next.js (App Router) + React + Tailwind CSS + Node.js API (AJAX/REST)**.
 
 > **Identidad de marca:**
-> - **Marca:** Arqueterra · Bienes Raíces
+> - **Marca:** Arqeterra · Bienes Raíces
 > - **Slogan:** *Desarrollamos el futuro, potenciamos valor.*
 > - **Verticales:** Residencial · Campos y chacras · Industrial · Logística
 > - **Valores:** Innovación · Sustentabilidad · Conectividad
@@ -41,7 +41,7 @@ Plataforma inmobiliaria profesional **SEO-first** y **100% autogestionable desde
 ## 3. Estructura del Proyecto
 
 ```text
-Arqueterra/
+Arqeterra/
 ├── data/
 │   └── db.json                        # Base de datos inicial generada automáticamente desde seed.ts
 ├── public/
@@ -51,7 +51,7 @@ Arqueterra/
 ├── src/
 │   ├── app/
 │   │   ├── layout.tsx                 # Layout global, SEO base, JSON-LD RealEstateAgent
-│   │   ├── globals.css                # Tailwind v4 + tokens de marca Arqueterra/Altaterra
+│   │   ├── globals.css                # Tailwind v4 + tokens de marca Arqeterra/Altaterra
 │   │   ├── page.tsx                   # Home SSR con catálogo filtrable y CTA WhatsApp
 │   │   ├── sitemap.ts                 # Sitemap XML dinámico para Google Search Console
 │   │   ├── robots.ts                  # Reglas de indexación (bloquea /admin y /api)
@@ -109,7 +109,7 @@ Al crear o editar una propiedad, el dueño recorre 7 pantallas cortas y claras:
 
 ### 1) Casa + 2 Deptos en block · Calle 34 N° 619 (Santa Teresita)
 - **Operación:** Alquiler y venta
-- **Precio de venta Arqueterra:** **USD 60.000**
+- **Precio de venta Arqeterra:** **USD 60.000**
 - **Alquiler:** A consultar (calendario activo)
 - **Datos:** 110 m² totales / 93 m² cubiertos · Casa PB (2 dorm., cocina comedor, baño, patio c/ parrilla, lavadero, espacio vehicular) + 2 deptos de 2 amb. (PB y 1° piso) + terraza + guardado ~8 m² · Gas natural, cloacas, apto crédito · 24 fotos cargadas.
 - **Disponibilidad transcripta (temporada 2026/2027):**
@@ -153,7 +153,7 @@ npm.cmd run start
 
 - [ ] Cargar el número de WhatsApp real del cliente en `/admin` → *Configuración* y definir PIN definitivo.
 - [ ] Subir fotos propias de **Calle 8 N° 565** y completar sus m²/comodidades desde `/admin`.
-- [ ] Agregar logo oficial SVG/PNG de **Arqueterra / Altaterra** en el header y favicon.
+- [ ] Agregar logo oficial SVG/PNG de **Arqeterra / Altaterra** en el header y favicon.
 - [ ] Conectar base de datos administrada (PostgreSQL / Supabase) + almacenamiento de imágenes (Cloudinary / S3) para deploy en Vercel o VPS Node.
 - [ ] Dar de alta el dominio en **Google Search Console** y enviar `/sitemap.xml` + crear ficha en **Google Business Profile** (clave para SEO #1 local).
 - [ ] Sumar páginas de aterrizaje SEO por zona y vertical (ej. `/santa-teresita`, `/quilmes`, `/industrial-y-logistica`) y módulo de exportación a PDF de la Planilla de Tasación.

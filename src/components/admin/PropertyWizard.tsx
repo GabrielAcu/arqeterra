@@ -794,7 +794,7 @@ export default function PropertyWizard({
         {step === 4 && (
           <>
             <p className="text-xs text-piedra bg-arena rounded-xl p-3">
-              Estos campos corresponden a la <strong>Planilla de Tasación de Arqueterra Bienes Raíces</strong>. Los datos del propietario y tasación son <strong>privados</strong> y no se muestran en la web pública.
+              Estos campos corresponden a la <strong>Planilla de Tasación de Arqeterra Bienes Raíces</strong>. Los datos del propietario y tasación son <strong>privados</strong> y no se muestran en la web pública.
             </p>
 
             <div>

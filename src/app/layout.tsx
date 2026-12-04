@@ -1,9 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import ArqueterraLogo from '@/components/ArqueterraLogo';
+import { Montserrat } from 'next/font/google';
+import ArqeterraLogo from '@/components/ArqeterraLogo';
+import ArqeterraWordmark from '@/components/ArqeterraWordmark';
 import './globals.css';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://arqueterra.com.ar';
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-montserrat',
+  display: 'swap',
+});
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://arqeterra.com.ar';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -12,14 +21,14 @@ export const metadata: Metadata = {
   },
   title: {
     default:
-      'ARQUETERRA · Arqueterra Bienes Raíces | Urbano, Campos y Chacras, Industria y Comercio',
-    template: '%s | Arqueterra Bienes Raíces',
+      'ARQETERRA · Arqeterra Bienes Raíces | Urbano, Campos y Chacras, Industria y Comercio',
+    template: '%s | Arqeterra Bienes Raíces',
   },
   description:
-    'Arqueterra Bienes Raíces: división Urbano / Residencial, Campos y Chacras (cultivo, crianza, countries y quintas) e Industria y Comercio (naves industriales, galpones, locales y tinglados).',
+    'Arqeterra Bienes Raíces: división Urbano / Residencial, Campos y Chacras (cultivo, crianza, countries y quintas) e Industria y Comercio (naves industriales, galpones, locales y tinglados).',
   keywords: [
-    'Arqueterra',
-    'Arqueterra Bienes Raíces',
+    'Arqeterra',
+    'Arqeterra Bienes Raíces',
     'inmobiliaria Santa Teresita',
     'alquiler temporario Santa Teresita',
     'campos de cultivo y crianza',
@@ -30,8 +39,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'es_AR',
-    siteName: 'Arqueterra Bienes Raíces',
-    title: 'ARQUETERRA · Arqueterra Bienes Raíces',
+    siteName: 'Arqeterra Bienes Raíces',
+    title: 'ARQETERRA · Arqeterra Bienes Raíces',
     description:
       'Urbano / Residencial, Campos y Chacras e Industria y Comercio. Desarrollamos el futuro, potenciamos valor.',
   },
@@ -49,7 +58,7 @@ export default function RootLayout({
   const orgJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateAgent',
-    name: 'Arqueterra Bienes Raíces',
+    name: 'Arqeterra Bienes Raíces',
     url: SITE_URL,
     description:
       'Urbano / Residencial, Campos y Chacras e Industria y Comercio. Venta, inversiones y alquileres temporarios.',
@@ -62,24 +71,17 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="es">
+    <html lang="es" className={montserrat.variable}>
       <body className="min-h-screen flex flex-col bg-arena text-grafito antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
-        <header className="sticky top-0 z-30 bg-verde text-blanco border-b-4 border-cobre shadow-md">
+        <header className="sticky top-0 z-30 bg-[#072621] text-blanco border-b-4 border-[#D9A44E] shadow-md">
           <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <Link href="/" className="flex items-center gap-3 group">
-              <ArqueterraLogo className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 shadow-sm" />
-              <div className="leading-none">
-                <span className="block font-black text-2xl sm:text-3xl tracking-wider uppercase text-blanco group-hover:text-cobre-claro transition-colors">
-                  ARQUETERRA
-                </span>
-                <span className="block text-[11px] sm:text-xs font-medium tracking-[0.2em] uppercase text-arena/90 mt-0.5">
-                  Bienes Raíces
-                </span>
-              </div>
+              <ArqeterraLogo className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 shadow-sm ring-1 ring-[#D9A44E]/40" />
+              <ArqeterraWordmark size="sm" />
             </Link>
 
             <nav className="flex items-center gap-3 sm:gap-5 text-sm font-medium">
@@ -110,8 +112,8 @@ export default function RootLayout({
         </main>
 
         <footer className="text-center text-xs text-piedra py-6 px-4 border-t border-piedra/25 mt-8">
-          © {new Date().getFullYear()} Arqueterra Bienes Raíces · Desarrollamos
-          el futuro, potenciamos valor.
+          © {new Date().getFullYear()} Arqeterra Bienes Raíces · Conectamos
+          oportunidades, creamos futuro.
         </footer>
       </body>
     </html>

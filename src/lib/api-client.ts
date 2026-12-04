@@ -91,7 +91,7 @@ export const api = {
     form.append('file', file);
     form.append('api_key', sign.apiKey);
     form.append('timestamp', String(sign.timestamp));
-    form.append('folder', sign.folder || 'arqueterra/videos');
+    form.append('folder', sign.folder || 'arqeterra/videos');
     form.append('signature', sign.signature);
 
     const endpoint = `https://api.cloudinary.com/v1_1/${sign.cloudName}/video/upload`;

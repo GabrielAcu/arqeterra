@@ -18,6 +18,16 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 export async function renderCalendarPng(property: Property): Promise<Blob> {
   const width = 1080;
   const height = 1480;
@@ -28,52 +38,61 @@ export async function renderCalendarPng(property: Property): Promise<Blob> {
   if (!ctx) throw new Error('No se pudo inicializar el canvas');
 
   const bookedSet = new Set(property.booked);
+  const logoImg = await loadImage('/assets/logo-propuesta-3.jpg');
 
   // Fondo arena oficial
   ctx.fillStyle = '#EFE6D6';
   ctx.fillRect(0, 0, width, height);
 
-  // Header verde Arqueterra
-  ctx.fillStyle = '#1E4D3F';
+  // Header verde oscuro Arqeterra
+  ctx.fillStyle = '#072621';
   ctx.fillRect(0, 0, width, 150);
-  // Borde cobre inferior del header
-  ctx.fillStyle = '#B8733A';
+  // Borde dorado inferior del header
+  ctx.fillStyle = '#D9A44E';
   ctx.fillRect(0, 150, width, 8);
 
-  // Isotipo minimalista en el header
-  drawRoundedRect(ctx, 48, 34, 82, 82, 18);
-  ctx.fillStyle = '#0B3330';
-  ctx.fill();
-  ctx.strokeStyle = '#D09A62';
-  ctx.lineWidth = 7;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(67, 94);
-  ctx.lineTo(89, 52);
-  ctx.lineTo(111, 94);
-  ctx.stroke();
-  ctx.strokeStyle = '#FFFCF6';
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.arc(89, 94, 14, Math.PI, 0, false);
-  ctx.stroke();
-  ctx.strokeStyle = '#B8733A';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(62, 102);
-  ctx.lineTo(116, 102);
-  ctx.stroke();
+  // Logo #3 en el header
+  ctx.save();
+  drawRoundedRect(ctx, 48, 30, 90, 90, 18);
+  ctx.clip();
+  if (logoImg) {
+    ctx.drawImage(logoImg, 48, 30, 90, 90);
+  } else {
+    ctx.fillStyle = '#2F3336';
+    ctx.fillRect(48, 30, 90, 90);
+  }
+  ctx.restore();
 
-  // Texto marca
-  ctx.fillStyle = '#FFFCF6';
-  ctx.font = '900 44px Inter, system-ui, -apple-system, sans-serif';
+  // Wordmark dos tonos: ARQE (blanco) + TERRA (dorado) + centrado abajo — BIENES RAÍCES —
+  ctx.font = '600 44px Montserrat, Inter, system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('ARQUETERRA', 152, 82);
-  ctx.fillStyle = '#EFE6D6';
-  ctx.font = '600 22px Inter, system-ui, -apple-system, sans-serif';
-  ctx.fillText('BIENES RAÍCES · Disponibilidad', 152, 114);
+  const arqeText = 'A R Q E ';
+  const terraText = 'T E R R A';
+  ctx.fillStyle = '#FFFCF6';
+  ctx.fillText(arqeText, 162, 78);
+  const arqeW = ctx.measureText(arqeText).width;
+  ctx.fillStyle = '#D9A44E';
+  ctx.fillText(terraText, 162 + arqeW, 78);
+  const totalBrandW = arqeW + ctx.measureText(terraText).width;
+
+  // Subtítulo centrado con líneas doradas a ambos lados
+  ctx.font = '500 18px Montserrat, Inter, system-ui, sans-serif';
+  const subText = 'B I E N E S   R A Í C E S';
+  const subW = ctx.measureText(subText).width;
+  const subStart = 162 + (totalBrandW - subW) / 2;
+  ctx.fillStyle = '#FFFCF6';
+  ctx.fillText(subText, subStart, 114);
+  ctx.strokeStyle = '#D9A44E';
+  ctx.lineWidth = 2;
+  if (subStart - 174 > 12) {
+    ctx.beginPath();
+    ctx.moveTo(162, 108);
+    ctx.lineTo(subStart - 12, 108);
+    ctx.moveTo(subStart + subW + 12, 108);
+    ctx.lineTo(162 + totalBrandW, 108);
+    ctx.stroke();
+  }
 
   // Tarjeta blanca central
   const cardX = 36;
@@ -191,7 +210,7 @@ export async function renderCalendarPng(property: Property): Promise<Blob> {
   ctx.font = '600 20px Inter, system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(
-    'ARQUETERRA · Bienes Raíces · Consultá tus fechas por WhatsApp',
+    'ARQETERRA · Bienes Raíces · Consultá tus fechas por WhatsApp',
     width / 2,
     height - 24
   );
@@ -235,7 +254,7 @@ export async function shareCalendarImage(
     try {
       await nav.share({
         title: `Disponibilidad · ${property.name}`,
-        text: `Almanaque de disponibilidad — ${property.name} (Arqueterra Bienes Raíces)`,
+        text: `Almanaque de disponibilidad — ${property.name} (Arqeterra Bienes Raíces)`,
         files: [file],
       });
       return 'shared';

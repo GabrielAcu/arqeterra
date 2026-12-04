@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getPublishedProperties } from '@/lib/db';
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://arqueterra.com.ar';
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://arqeterra.com.ar';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const properties = await getPublishedProperties();

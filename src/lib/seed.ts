@@ -46,9 +46,9 @@ const NOW = '2026-12-02T00:00:00.000Z';
 
 export const SEED_DB: Database = {
   settings: {
-    brandName: 'Arqueterra Bienes Raíces',
+    brandName: 'Arqeterra Bienes Raíces',
     whatsapp: '',
-    email: 'contacto@arqueterra.com.ar',
+    email: 'contacto@arqeterra.com.ar',
     pin: '1234',
     cityBase: 'Quilmes & Santa Teresita, Buenos Aires',
   },
@@ -194,9 +194,9 @@ Ideal para inversores o renta temporaria. Consulte su propuesta.`,
         aptoCredito: false,
       },
       description: 'Alquiler temporario por día en Santa Teresita. Consultá fechas disponibles en el calendario.',
-      seoTitle: 'Alquiler Temporario en Santa Teresita | Calle 8 N° 565 — Arqueterra',
+      seoTitle: 'Alquiler Temporario en Santa Teresita | Calle 8 N° 565 — Arqeterra',
       seoDescription:
-        'Alquiler temporario por día en Calle 8 N° 565, Santa Teresita. Consultá disponibilidad en línea y reservá por WhatsApp con Arqueterra.',
+        'Alquiler temporario por día en Calle 8 N° 565, Santa Teresita. Consultá disponibilidad en línea y reservá por WhatsApp con Arqeterra.',
       banner: false,
       published: true,
       photos: [],
