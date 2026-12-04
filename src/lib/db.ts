@@ -1,6 +1,7 @@
 import { promises as fs } from 'fs';
 import os from 'os';
 import path from 'path';
+import { neon } from '@neondatabase/serverless';
 import type { Database, Property, SiteSettings } from '@/types/property';
 import { SEED_DB } from './seed';
 
@@ -8,34 +9,28 @@ const DB_PATH = process.env.VERCEL
   ? path.join(os.tmpdir(), 'arqeterra-db.json')
   : path.join(process.cwd(), 'data', 'db.json');
 
-const KV_URL =
-  process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '';
-const KV_TOKEN =
-  process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
-const KV_KEY = 'arqeterra:db:v1';
+const STORE_KEY = 'arqeterra_db_v1';
+let neonReady = false;
 
-async function kvGet(): Promise<Database | null> {
-  if (!KV_URL || !KV_TOKEN) return null;
-  const res = await fetch(`${KV_URL}/get/${encodeURIComponent(KV_KEY)}`, {
-    headers: { Authorization: `Bearer ${KV_TOKEN}` },
-    cache: 'no-store',
-  });
-  if (!res.ok) return null;
-  const data = (await res.json()) as { result?: string | null };
-  if (!data?.result) return null;
-  return JSON.parse(data.result) as Database;
+function getNeonUrl(): string {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
 }
 
-async function kvSet(db: Database): Promise<void> {
-  if (!KV_URL || !KV_TOKEN) return;
-  await fetch(`${KV_URL}/set/${encodeURIComponent(KV_KEY)}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${KV_TOKEN}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(JSON.stringify(db)),
-  });
+async function getNeonClient() {
+  const url = getNeonUrl();
+  if (!url) return null;
+  const sql = neon(url);
+  if (!neonReady) {
+    await sql`
+      CREATE TABLE IF NOT EXISTS arqeterra_store (
+        key TEXT PRIMARY KEY,
+        value JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
+    neonReady = true;
+  }
+  return sql;
 }
 
 async function ensureDbFile(): Promise<void> {
@@ -48,22 +43,42 @@ async function ensureDbFile(): Promise<void> {
 }
 
 export async function getDB(): Promise<Database> {
-  if (KV_URL && KV_TOKEN) {
-    const remote = await kvGet();
-    if (remote && Array.isArray(remote.properties)) return remote;
-    await kvSet(SEED_DB);
+  const sql = await getNeonClient();
+  if (sql) {
+    const rows = await sql`
+      SELECT value FROM arqeterra_store WHERE key = ${STORE_KEY} LIMIT 1
+    `;
+    if (rows.length > 0 && rows[0]?.value) {
+      const val = rows[0].value as Database | string;
+      return typeof val === 'string' ? (JSON.parse(val) as Database) : val;
+    }
+    const seedJson = JSON.stringify(SEED_DB);
+    await sql`
+      INSERT INTO arqeterra_store (key, value)
+      VALUES (${STORE_KEY}, ${seedJson}::jsonb)
+      ON CONFLICT (key) DO NOTHING
+    `;
     return structuredClone(SEED_DB);
   }
+
   await ensureDbFile();
   const raw = await fs.readFile(DB_PATH, 'utf-8');
   return JSON.parse(raw) as Database;
 }
 
 export async function saveDB(db: Database): Promise<void> {
-  if (KV_URL && KV_TOKEN) {
-    await kvSet(db);
+  const sql = await getNeonClient();
+  if (sql) {
+    const json = JSON.stringify(db);
+    await sql`
+      INSERT INTO arqeterra_store (key, value, updated_at)
+      VALUES (${STORE_KEY}, ${json}::jsonb, NOW())
+      ON CONFLICT (key)
+      DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
+    `;
     return;
   }
+
   await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
   await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2), 'utf-8');
 }
@@ -88,7 +103,9 @@ export async function getAllProperties(): Promise<Property[]> {
   return db.properties;
 }
 
-export async function getPropertyByIdOrSlug(idOrSlug: string): Promise<Property | null> {
+export async function getPropertyByIdOrSlug(
+  idOrSlug: string
+): Promise<Property | null> {
   const db = await getDB();
   return (
     db.properties.find((p) => p.id === idOrSlug || p.slug === idOrSlug) ?? null

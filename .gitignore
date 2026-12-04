@@ -7,6 +7,9 @@ out/
 public/uploads/*
 !public/uploads/.gitkeep
 *.pdf
+*.mp4
+*.mov
+*.webm
 WhatsApp Image*.jpeg
 arqueterra.png
 cambio de tipografia y logo.png
