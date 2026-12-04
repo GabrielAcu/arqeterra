@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Dancing_Script, Montserrat } from 'next/font/google';
-import ArqeterraLogo from '@/components/ArqeterraLogo';
-import ArqeterraWordmark from '@/components/ArqeterraWordmark';
+import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import './globals.css';
@@ -87,47 +85,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
-        <header className="sticky top-0 z-30 bg-[#072621] text-blanco border-b-4 border-[#D9A44E] shadow-md">
-          <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <ArqeterraLogo className="w-11 h-11 sm:w-12 sm:h-12 shrink-0" />
-              <ArqeterraWordmark size="sm" />
-            </Link>
-
-            <nav className="flex items-center gap-3 sm:gap-5 text-sm font-medium">
-              <Link
-                href="/#propiedades"
-                className="text-arena hover:text-cobre-claro transition-colors hidden sm:inline"
-              >
-                Propiedades
-              </Link>
-              <Link
-                href="/#tasaciones"
-                className="text-arena hover:text-cobre-claro transition-colors hidden md:inline"
-              >
-                Tasaciones
-              </Link>
-              <Link
-                href="/#nosotros"
-                className="text-arena hover:text-cobre-claro transition-colors hidden md:inline"
-              >
-                Nosotros
-              </Link>
-              <Link
-                href="/#contacto"
-                className="text-arena hover:text-cobre-claro transition-colors hidden sm:inline"
-              >
-                Contacto
-              </Link>
-              <Link
-                href="/admin"
-                className="rounded-lg bg-cobre px-3.5 py-2 text-white font-semibold hover:bg-cobre-claro transition-colors"
-              >
-                Admin
-              </Link>
-            </nav>
-          </div>
-        </header>
+        <SiteHeader />
 
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-5">
           {children}

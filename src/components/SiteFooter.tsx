@@ -110,14 +110,6 @@ export default function SiteFooter() {
                 Contacto
               </Link>
             </li>
-            <li>
-              <Link
-                href="/admin"
-                className="text-arena/70 hover:text-[#D9A44E] transition-colors"
-              >
-                Acceso Administración
-              </Link>
-            </li>
           </ul>
         </div>
 
