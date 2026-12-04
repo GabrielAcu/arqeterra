@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { Dancing_Script, Montserrat } from 'next/font/google';
 import ArqeterraLogo from '@/components/ArqeterraLogo';
 import ArqeterraWordmark from '@/components/ArqeterraWordmark';
+import SiteFooter from '@/components/SiteFooter';
+import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import './globals.css';
 
 const montserrat = Montserrat({
@@ -100,6 +102,18 @@ export default function RootLayout({
                 Propiedades
               </Link>
               <Link
+                href="/#tasaciones"
+                className="text-arena hover:text-cobre-claro transition-colors hidden md:inline"
+              >
+                Tasaciones
+              </Link>
+              <Link
+                href="/#nosotros"
+                className="text-arena hover:text-cobre-claro transition-colors hidden md:inline"
+              >
+                Nosotros
+              </Link>
+              <Link
                 href="/#contacto"
                 className="text-arena hover:text-cobre-claro transition-colors hidden sm:inline"
               >
@@ -119,10 +133,8 @@ export default function RootLayout({
           {children}
         </main>
 
-        <footer className="text-center text-xs text-piedra py-6 px-4 border-t border-piedra/25 mt-8">
-          © {new Date().getFullYear()} Arqeterra Bienes Raíces · Conectamos
-          oportunidades, creamos futuro.
-        </footer>
+        <SiteFooter />
+        <FloatingWhatsApp />
       </body>
     </html>
   );
