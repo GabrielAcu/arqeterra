@@ -2,6 +2,7 @@
 
 @theme inline {
   --font-brand: var(--font-montserrat), "Montserrat", Inter, system-ui, sans-serif;
+  --font-script: var(--font-dancing), "Dancing Script", cursive;
   --color-verde: #1E4D3F;
   --color-verde-oscuro: #0B3330;
   --color-cobre: #B8733A;

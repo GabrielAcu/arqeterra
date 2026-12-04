@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Montserrat } from 'next/font/google';
+import { Dancing_Script, Montserrat } from 'next/font/google';
 import ArqeterraLogo from '@/components/ArqeterraLogo';
 import ArqeterraWordmark from '@/components/ArqeterraWordmark';
 import './globals.css';
@@ -10,6 +10,13 @@ const montserrat = Montserrat({
   weight: ['400', '500', '600', '700'],
   style: ['normal', 'italic'],
   variable: '--font-montserrat',
+  display: 'swap',
+});
+
+const dancingScript = Dancing_Script({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-dancing',
   display: 'swap',
 });
 
@@ -72,7 +79,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="es" className={montserrat.variable}>
+    <html lang="es" className={`${montserrat.variable} ${dancingScript.variable}`}>
       <body className="min-h-screen flex flex-col bg-arena text-grafito antialiased">
         <script
           type="application/ld+json"
