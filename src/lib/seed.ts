@@ -142,7 +142,7 @@ Ideal para inversores o renta temporaria. Consulte su propuesta.`,
         const num = String(i + 1).padStart(2, '0');
         return `https://staticbp.com/img/prop_new_b/650/00650980-${num}.jpg`;
       }),
-      videos: [],
+      videos: ['https://www.youtube.com/shorts/iX3A_VHD_-U'],
       booked: CALLE34_BOOKED,
       createdAt: NOW,
       updatedAt: NOW,

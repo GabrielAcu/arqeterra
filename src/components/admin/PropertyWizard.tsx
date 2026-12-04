@@ -250,12 +250,26 @@ export default function PropertyWizard({
       setError('Escribí un nombre para la propiedad antes de guardar.');
       return;
     }
+    // Si el usuario pegó una URL de foto o video pero olvidó tocar "Agregar/Sumar", la incluimos igual
+    const payload: Property = {
+      ...draft,
+      photos:
+        photoUrl.trim() && !draft.photos.includes(photoUrl.trim())
+          ? [...draft.photos, photoUrl.trim()]
+          : draft.photos,
+      videos:
+        videoUrl.trim() && !draft.videos.includes(videoUrl.trim())
+          ? [...draft.videos, videoUrl.trim()]
+          : draft.videos,
+    };
     setSaving(true);
     setError('');
     try {
       const saved = isNew
-        ? await api.createProperty(draft)
-        : await api.updateProperty(draft.id, draft);
+        ? await api.createProperty(payload)
+        : await api.updateProperty(payload.id, payload);
+      setPhotoUrl('');
+      setVideoUrl('');
       onSaved(saved);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo guardar');
@@ -1104,6 +1118,12 @@ export default function PropertyWizard({
                     className="h-full bg-verde transition-all duration-200"
                     style={{ width: `${videoProgress}%` }}
                   />
+                </div>
+              )}
+
+              {error && (
+                <div className="bg-alerta/10 border border-alerta text-alerta rounded-xl p-3 text-xs font-medium">
+                  {error}
                 </div>
               )}
 

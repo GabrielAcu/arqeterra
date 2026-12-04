@@ -8,6 +8,36 @@ const DB_PATH = process.env.VERCEL
   ? path.join(os.tmpdir(), 'arqeterra-db.json')
   : path.join(process.cwd(), 'data', 'db.json');
 
+const KV_URL =
+  process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '';
+const KV_TOKEN =
+  process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
+const KV_KEY = 'arqeterra:db:v1';
+
+async function kvGet(): Promise<Database | null> {
+  if (!KV_URL || !KV_TOKEN) return null;
+  const res = await fetch(`${KV_URL}/get/${encodeURIComponent(KV_KEY)}`, {
+    headers: { Authorization: `Bearer ${KV_TOKEN}` },
+    cache: 'no-store',
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { result?: string | null };
+  if (!data?.result) return null;
+  return JSON.parse(data.result) as Database;
+}
+
+async function kvSet(db: Database): Promise<void> {
+  if (!KV_URL || !KV_TOKEN) return;
+  await fetch(`${KV_URL}/set/${encodeURIComponent(KV_KEY)}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${KV_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(JSON.stringify(db)),
+  });
+}
+
 async function ensureDbFile(): Promise<void> {
   try {
     await fs.access(DB_PATH);
@@ -18,12 +48,22 @@ async function ensureDbFile(): Promise<void> {
 }
 
 export async function getDB(): Promise<Database> {
+  if (KV_URL && KV_TOKEN) {
+    const remote = await kvGet();
+    if (remote && Array.isArray(remote.properties)) return remote;
+    await kvSet(SEED_DB);
+    return structuredClone(SEED_DB);
+  }
   await ensureDbFile();
   const raw = await fs.readFile(DB_PATH, 'utf-8');
   return JSON.parse(raw) as Database;
 }
 
 export async function saveDB(db: Database): Promise<void> {
+  if (KV_URL && KV_TOKEN) {
+    await kvSet(db);
+    return;
+  }
   await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
   await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2), 'utf-8');
 }
