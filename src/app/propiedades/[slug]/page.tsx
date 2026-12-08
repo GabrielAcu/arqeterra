@@ -9,6 +9,7 @@ import {
   OP_LABELS,
 } from '@/lib/format';
 import { getDivisionTheme } from '@/lib/divisions';
+import { isAccessTrialBlocked } from '@/lib/access-trial';
 import PropertyGallery from '@/components/PropertyGallery';
 import PropertyVideos from '@/components/PropertyVideos';
 import AvailabilityCalendar from '@/components/AvailabilityCalendar';
@@ -18,6 +19,12 @@ export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (isAccessTrialBlocked()) {
+    return {
+      title: 'Trial Period: Ended',
+      robots: { index: false, follow: false },
+    };
+  }
   const { slug } = await params;
   const p = await getPropertyByIdOrSlug(slug);
   if (!p) return { title: 'Propiedad no encontrada' };
